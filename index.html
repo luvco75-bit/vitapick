@@ -79,6 +79,11 @@
     }
 
     .results { display: grid; gap: 16px; margin-top: 22px; }
+    .verdict { background: #F3FBF7; border: 2px solid var(--green); border-radius: var(--radius); padding: 16px 18px; }
+    .verdict, .list-title { grid-column: 1 / -1; }
+    .list-title { font-size: 1.05rem; font-weight: 900; margin-top: 6px; color: var(--ink, #222); }
+    .verdict h3 { font-size: 1rem; font-weight: 900; color: var(--green); margin-bottom: 6px; }
+    .verdict p { font-size: .95rem; line-height: 1.6; }
     @media (min-width: 760px) { .results.two { grid-template-columns: 1fr 1fr; } }
 
     .card { background: #fff; border-radius: var(--radius); overflow: hidden; box-shadow: 0 8px 24px rgba(30,42,38,.08); }
@@ -175,7 +180,7 @@
         <div id="life" class="chips-row"></div>
         <div class="label2">요즘 신경 쓰이는 증상이 있다면 편하게 적어 주세요</div>
         <textarea id="free" placeholder="예: 자꾸 깜빡하고 아침에 개운하지 않아요"></textarea>
-        <button type="button" class="check-btn" onclick="runCheck()">내 상태로 목록 뽑기</button>
+        <button type="button" class="check-btn" onclick="runCheck()">지금 필요한 것 찾아보기</button>
         <p id="life-msg" class="fine"></p>
         <p class="fine">적은 내용은 저장되거나 전송되지 않고 이 화면에서만 쓰입니다.</p>
       </div>
@@ -371,7 +376,7 @@
         return;
       }
       box.className = "results" + (picked.length === 2 ? " two" : "");
-      box.innerHTML = picked.map(cardHtml).join("");
+      box.innerHTML = verdictHtml(picked) + `<h2 class="list-title">지금 내게 필요한 목록</h2>` + picked.map(cardHtml).join("");
       picked.forEach(c => {
         loadSlot(c, "food", c.food);
         loadSlot(c, "sup", c.sup);
@@ -461,6 +466,19 @@
     function toggleLife(k) {
       lifeSel = lifeSel.includes(k) ? lifeSel.filter(x => x !== k) : lifeSel.concat(k);
       renderLife();
+    }
+
+    function verdictHtml(picked) {
+      const names = picked.map(c => c.name).join("과 ");
+      const ageTip = { y: "이 시기에는 식사 패턴을 먼저 잡는 것이 가장 효과적이에요.",
+        m: "바쁜 일상에서는 한 끼라도 챙기는 습관이 가장 큰 차이를 만들어요.",
+        s: "나이가 들수록 꾸준히 챙기는 것이 중요해요. 한 번에 많이 챙기기보다 매일 조금씩 꾸준히 드시는 편이 좋아요." }[age];
+      const lifeTip = lifeSel.length
+        ? `해당하는 생활 습관(${LIFE.filter(l => lifeSel.includes(l.k)).map(l => l.t).join(", ")})을 줄이면 효과가 더 잘 느껴져요.`
+        : "";
+      return `<div class="verdict"><h3>한 줄 총평</h3>
+        <p>${esc(names)} 관리가 우선이에요. 식품으로 기본 식단을 채우고, 건강기능식품은 부족한 부분을 보충하는 용도로 생각해 보세요. ${ageTip} ${lifeTip}</p>
+        <p class="fine">이 내용은 일반적인 참고 정보이며, 복용 전에는 약사나 의사와 상의하세요.</p></div>`;
     }
 
     function renderLife() {
