@@ -174,15 +174,10 @@
     </section>
 
     <section class="section">
-      <div class="section-title"><span class="step">4</span> 요즘 내 생활 점검 <span class="hint">선택 사항</span></div>
+      <div class="section-title"><span class="step">4</span> 지금 내 상황 <span class="hint">선택 사항 · 최대 2개</span></div>
       <div class="card-box">
-        <div class="label2">해당되는 상황을 모두 눌러 주세요</div>
+        <div class="label2">해당되는 상황을 골라 주세요</div>
         <div id="life" class="chips-row"></div>
-        <div class="label2">요즘 신경 쓰이는 증상이 있다면 편하게 적어 주세요</div>
-        <textarea id="free" placeholder="예: 자꾸 깜빡하고 아침에 개운하지 않아요"></textarea>
-        <button type="button" class="check-btn" onclick="runCheck()">지금 필요한 것 찾아보기</button>
-        <p id="life-msg" class="fine"></p>
-        <p class="fine">적은 내용은 저장되거나 전송되지 않고 이 화면에서만 쓰입니다.</p>
       </div>
     </section>
 
@@ -335,7 +330,7 @@
       return DATA[age].filter(c => c.g === "b" || c.g === gender);
     }
 
-    function setAge(k) { age = k; sel = []; autoPick(); render(); }
+    function setAge(k) { age = k; sel = []; sits = []; autoPick(); renderSits(); render(); }
     function setGender(k) { gender = k; sel = []; autoPick(); render(); }
 
     function autoPick() {
@@ -400,6 +395,7 @@
         </div>
         <div class="card-body">
           <ul class="check">${c.crit.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+          ${sitHtml(c)}
           <div class="pair">
             <div class="pbox">
               <span class="ptag food">식품</span>
@@ -434,38 +430,53 @@
       box.innerHTML = `<div class="prod">${img}<div class="pbtn">${btn}</div></div>`;
     }
 
-    // 생활 습관 선택과 고민 입력 기반 추천 (규칙 방식, 서버 저장 없음)
-    const LIFE = [
-      { k: "야근", t: "밤늦게까지 깨어 있어요", topics: ["피로"] },
-      { k: "음주", t: "술자리가 잦은 편이에요", topics: ["간"] },
-      { k: "운동", t: "몸을 거의 안 움직여요", topics: ["근력"] },
-      { k: "식사", t: "끼니가 들쭉날쭉해요", topics: ["혈당"] }
-    ];
-    const TEXT_TOPICS = { 피곤: "피로", 피로: "피로", 활력: "피로", 잠: "수면", 불면: "수면", 스트레스: "수면",
-      눈: "눈", 혈압: "혈압", 간: "간", 음주: "간", 소변: "전립선", 야간: "전립선", 뼈: "근력", 관절: "근력",
-      무릎: "근력", 허리: "근력", 피부: "피부", 혈당: "혈당", 살: "혈당", 갱년기: "갱년기", 화끈: "갱년기" };
-    const CONCERN_TOPICS = [
-      ["피로", ["피로", "활력", "철분", "빈혈", "기력"]],
-      ["간", ["간 건강", "밀크씨슬"]],
-      ["근력", ["근력", "관절", "뼈", "허리", "운동", "무릎"]],
-      ["혈당", ["혈당", "체중", "식이섬유", "뱃살"]],
-      ["수면", ["수면", "스트레스"]],
-      ["눈", ["눈", "루테인"]],
-      ["혈압", ["혈압", "혈행", "중성지방", "오메가3"]],
-      ["갱년기", ["갱년기", "이소플라본", "열감"]],
-      ["전립선", ["전립선", "야간뇨"]],
-      ["피부", ["피부", "트러블"]]
-    ];
-    let lifeSel = [];
+    // 연령대별 상황 4개 (최대 2개 선택)
+    const SITUATIONS = {
+      y: [ { k: "night", t: "밤늦게까지 깨어 있어요" }, { k: "study", t: "공부나 과제로 계속 앉아 있어요" }, { k: "meal", t: "끼니를 거르거나 간편식이 많아요" }, { k: "stress", t: "스트레스로 잠이 얕아요" } ],
+      m: [ { k: "busy", t: "야근이나 바쁜 일정이 많아요" }, { k: "drink", t: "회식이나 술자리가 잦아요" }, { k: "irregular", t: "식사가 불규칙해요" }, { k: "noexercise", t: "운동할 시간이 거의 없어요" } ],
+      s: [ { k: "walk", t: "걷기나 계단이 힘들어요" }, { k: "appetite", t: "식사량이 줄었어요" }, { k: "night_wake", t: "밤에 자주 깨거나 소변이 잦아요" }, { k: "checkup", t: "건강검진에서 주의 판정을 받았어요" } ]
+    };
 
-    function topicsOf(c) {
-      const text = c.name + " " + c.tags.join(" ") + " " + c.sum;
-      return CONCERN_TOPICS.filter(([, words]) => words.some(w => text.includes(w))).map(x => x[0]);
+    // 고민 id → 상황 키별 설명 문장 (진단이나 치료를 대신하지 않는 일반 안내)
+    const SIT_TEXT = {
+      y1: { night: "늦게 자면 낮에 집중이 떨어지기 쉬워요. 잠드는 시간을 먼저 일정하게 맞춰 보세요.", study: "오래 앉아 있으면 피로가 쌓이고 집중도 흐려질 수 있어요. 중간중간 일어나 움직여 보세요.", meal: "식사가 불규칙하면 에너지가 고르게 채워지기 어려워요. 끼니를 거르지 않는 것이 기본입니다.", stress: "긴장이 이어지면 피로감이 오래갈 수 있어요. 자기 전 스마트폰 사용을 줄여 보세요." },
+      y2: { night: "늦은 밤 생활은 피부 컨디션에도 영향을 줄 수 있어요. 규칙적인 수면을 먼저 챙겨 보세요.", study: "공부 중에도 땀과 피지가 쌓이기 쉬워요. 얼굴 청결과 수분 섭취를 함께 챙겨 보세요.", meal: "기름진 음식이 잦으면 트러블이 더 신경 쓰일 수 있어요. 채소와 수분을 함께 드세요.", stress: "스트레스가 쌓이면 피부 트러블이 더 신경 쓰일 수 있어요. 생활 리듬을 함께 살펴보세요." },
+      y3: { night: "늦게 자는 습관은 잠의 질을 떨어뜨릴 수 있어요. 잠드는 시간을 조금씩 앞당겨 보세요.", study: "공부로 긴장이 이어지면 잠자리에서도 생각이 많아질 수 있어요. 쉬는 시간을 따로 정해 두세요.", meal: "식사를 거르면 밤에 허기가 져서 잠이 얕아질 수 있어요. 가볍게라도 식사를 챙기세요.", stress: "스트레스가 많으면 잠이 얕아지기 쉬워요. 자기 전 긴장을 풀 수 있는 시간을 만들어 보세요." },
+      y4: { night: "수면이 부족하면 피로가 겹쳐 더 힘들게 느껴질 수 있어요. 증상이 계속되면 검사를 받아 보세요.", study: "오래 앉아 있을 때 어지럽거나 쉽게 피곤하면 철분 섭취 상태를 살펴보세요.", meal: "식사를 거르면 철분을 충분히 챙기기 어려워요. 고기나 콩류처럼 철분이 든 식품을 함께 드세요.", stress: "스트레스와 피로가 겹치면 증상이 더 크게 느껴질 수 있어요. 계속되면 의사와 상담하세요." },
+      y5: { night: "늦은 밤 생활은 운동 후 회복을 더디게 할 수 있어요. 잠을 충분히 자는 것이 회복의 기본입니다.", study: "앉아서 지내는 시간이 길면 근력 운동 효과를 느끼기 어려워요. 짧은 운동을 자주 해 보세요.", meal: "식사량이 부족하면 근육을 만드는 재료가 모자랄 수 있어요. 단백질을 끼니마다 챙겨 보세요.", stress: "스트레스가 많으면 운동 의욕과 회복이 떨어질 수 있어요. 가벼운 운동부터 꾸준히 해 보세요." },
+      y6: { night: "늦은 시간까지 화면을 보면 눈이 더 피곤하게 느껴질 수 있어요. 잠들기 전 화면 사용을 줄여 보세요.", study: "오래 화면이나 책을 보면 눈이 쉽게 피곤해요. 20분마다 먼 곳을 바라보는 습관을 들여 보세요.", meal: "식사가 불규칙하면 눈 건강에 필요한 영양을 꾸준히 챙기기 어려워요. 녹황색 채소를 함께 드세요.", stress: "긴장이 쌓이면 눈의 피로감도 함께 느껴질 수 있어요. 눈을 쉬는 시간을 짧게라도 가져 보세요." },
+      m1: { busy: "야근이 이어지면 회복할 시간이 줄어 피로가 쌓이기 쉬워요. 퇴근 후 짧은 휴식을 먼저 챙겨 보세요.", drink: "술자리가 잦으면 피로 회복이 더뎌질 수 있어요. 음주 횟수를 줄이는 것이 우선입니다.", irregular: "식사 시간이 들쭉날쭉하면 에너지가 고르게 채워지기 어려워요. 끼니 시간을 일정하게 맞춰 보세요.", noexercise: "몸을 거의 움직이지 않으면 활력이 떨어지기 쉬워요. 하루 10분 걷기부터 시작해 보세요." },
+      m2: { busy: "바쁜 일정으로 식사와 휴식이 불규칙해지면 간이 더 부담을 느낄 수 있어요. 물을 자주 드세요.", drink: "회식과 술자리가 잦으면 간 건강을 챙기는 것이 중요해요. 음주 전후 과한 복용은 피하고, 주 며칠은 쉬어 보세요.", irregular: "식사가 불규칙하면 간에 부담이 될 수 있어요. 공복 음주는 피하는 것이 좋습니다.", noexercise: "운동이 부족하면 체지방과 간 건강 관리에 불리할 수 있어요. 가벼운 유산소 운동을 꾸준히 해 보세요." },
+      m3: { busy: "바쁠 때 간편식으로 끼니를 해결하면 혈당이 오르내리기 쉬워요. 식사 구성을 한 번씩 점검해 보세요.", drink: "술과 함께 먹는 안주에 당분이 많은 경우가 있어요. 음주 시 단 음식은 줄여 보세요.", irregular: "식사가 불규칙하면 식후 졸림과 체중 관리가 어려워질 수 있어요. 식사 시간을 일정하게 맞춰 보세요.", noexercise: "움직임이 줄면 식후 혈당 관리가 더 어려워질 수 있어요. 식후 가볍게 걷는 습관이 도움이 됩니다." },
+      m4: { busy: "스트레스와 피로가 겹치면 갱년기 증상이 더 신경 쓰일 수 있어요. 쉬는 시간을 꼭 확보하세요.", drink: "음주는 얼굴 화끈거림이나 수면에 영향을 줄 수 있어요. 증상이 있을 때는 술을 줄여 보세요.", irregular: "식사가 불규칙하면 컨디션 변화가 더 크게 느껴질 수 있어요. 규칙적인 식사가 도움이 됩니다.", noexercise: "운동이 부족하면 기분과 수면 컨디션이 떨어질 수 있어요. 걷기 같은 가벼운 운동을 추천합니다." },
+      m5: { busy: "업무로 화면을 오래 보면 눈이 뻑뻑해지기 쉬워요. 중간중간 눈을 깜빡이고 쉬어 주세요.", drink: "음주 후 수면이 얕으면 눈의 피로가 더 느껴질 수 있어요. 술자리 후에는 충분히 쉬어 보세요.", irregular: "식사가 불규칙하면 눈 건강에 필요한 영양을 챙기기 어려워요. 녹황색 채소와 등푸른 생선을 함께 드세요.", noexercise: "오래 앉아 있으면 눈 피로가 더 느껴질 수 있어요. 자주 일어나 움직여 보세요." },
+      m6: { busy: "바쁜 날에는 식사가 간편식 위주가 되기 쉬워요. 나트륨 함량을 확인하는 습관이 도움이 됩니다.", drink: "술은 혈압과 중성지방 수치에 영향을 줄 수 있어요. 검진 결과가 걱정이라면 음주를 줄이는 것이 우선입니다.", irregular: "식사가 불규칙하면 체중과 혈압 관리가 함께 어려워질 수 있어요. 규칙적인 식사를 먼저 챙겨 보세요.", noexercise: "운동이 부족하면 혈압과 중성지방 관리에 불리할 수 있어요. 하루 30분 정도 걷기를 목표로 해 보세요." },
+      s1: { walk: "계단이나 걷기가 힘들면 관절과 근육이 약해졌을 수 있어요. 통증이 계속되면 전문의와 상의하세요.", appetite: "식사량이 줄면 뼈와 근육에 필요한 영양도 부족해질 수 있어요. 칼슘과 단백질을 함께 챙겨 보세요.", night_wake: "밤에 자주 깨면 회복이 충분하지 않아 관절 통증이 더 느껴질 수 있어요.", checkup: "검진에서 뼈 관련 주의를 받았다면 전문의와 상의하는 것이 우선입니다." },
+      s2: { walk: "걷기가 힘들어지면 생활 리듬이 흐트러지고 배뇨 불편도 더 신경 쓰일 수 있어요.", appetite: "식사량 변화는 몸 전체 컨디션에 영향을 줍니다. 소변 증상이 계속되면 비뇨의학과 진료를 권해요.", night_wake: "밤에 두세 번 깬다면 전립선 관련 증상일 수 있어요. 자기 전 수분 섭취 시간을 조절하고, 계속되면 전문의와 상의하세요.", checkup: "검진에서 주의를 받았다면 전립선 검사와 함께 전문의 상담을 권합니다." },
+      s3: { walk: "활동량이 줄면 뼈 건강과 근력이 더 떨어질 수 있어요. 가벼운 걷기를 꾸준히 해 보세요.", appetite: "식사량이 줄면 칼슘과 단백질 섭취가 부족해질 수 있어요. 끼니마다 단백질 식품을 챙겨 보세요.", night_wake: "밤에 자주 깨면 피로가 쌓여 기운이 떨어져 보일 수 있어요. 수면 환경을 점검해 보세요.", checkup: "검진에서 뼈 밀도 주의가 나왔다면 전문의와 상의하세요." },
+      s4: { walk: "활동량이 줄면 혈액순환이 나빠져 손발이 차갑게 느껴질 수 있어요. 가볍게 움직이는 시간을 늘려 보세요.", appetite: "식사량이 줄면서 영양이 한쪽으로 치우치면 혈행 관리도 어려워질 수 있어요. 골고루 드시는 것이 중요합니다.", night_wake: "수면이 자주 끊기면 혈압 관리에도 영향을 줄 수 있어요.", checkup: "혈압이 높다는 말을 들었다면 복용 중인 약을 확인하고 전문의와 상의하세요." },
+      s5: { walk: "활동이 줄면 눈 건강을 챙기는 습관도 줄기 쉬워요. 외출 시 선글라스로 자외선을 막아 보세요.", appetite: "식사량이 줄면 눈 건강에 필요한 녹황색 채소도 부족해지기 쉬워요.", night_wake: "밤에 자주 깨면 눈의 피로가 더 쌓일 수 있어요.", checkup: "검진에서 안과 관련 주의를 받았다면 안과 진료를 우선하세요." },
+      s6: { walk: "움직임이 줄면 근력도 함께 떨어지기 쉬워요. 하루 짧게라도 걷는 시간을 만들어 보세요.", appetite: "식사량이 줄면 근육을 유지하는 데 필요한 단백질이 부족해질 수 있어요. 단백질 식품을 먼저 챙겨 보세요.", night_wake: "잠을 자주 깨면 회복이 더뎌 기운이 없어 보일 수 있어요.", checkup: "검진에서 영양 상태에 주의가 나왔다면 전문의와 상의하세요." }
+    };
+
+    let sits = [];
+
+    function toggleSit(k) {
+      sits = sits.includes(k) ? sits.filter(x => x !== k) : sits.concat(k);
+      if (sits.length > 2) sits.shift();
+      renderSits();
+      render();
     }
 
-    function toggleLife(k) {
-      lifeSel = lifeSel.includes(k) ? lifeSel.filter(x => x !== k) : lifeSel.concat(k);
-      renderLife();
+    function renderSits() {
+      document.getElementById("life").innerHTML = SITUATIONS[age].map(s =>
+        `<button type="button" class="chip-btn ${sits.includes(s.k) ? "on" : ""}" onclick="toggleSit('${s.k}')">${s.t}</button>`
+      ).join("");
+    }
+
+    function sitHtml(c) {
+      const texts = sits.map(k => SIT_TEXT[c.id] && SIT_TEXT[c.id][k]).filter(Boolean);
+      return texts.length ? `<ul class="check">${texts.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : "";
     }
 
     function verdictHtml(picked) {
@@ -473,41 +484,11 @@
       const ageTip = { y: "이 시기에는 식사 패턴을 먼저 잡는 것이 가장 효과적이에요.",
         m: "바쁜 일상에서는 한 끼라도 챙기는 습관이 가장 큰 차이를 만들어요.",
         s: "나이가 들수록 꾸준히 챙기는 것이 중요해요. 한 번에 많이 챙기기보다 매일 조금씩 꾸준히 드시는 편이 좋아요." }[age];
-      const lifeTip = lifeSel.length
-        ? `해당하는 생활 습관(${LIFE.filter(l => lifeSel.includes(l.k)).map(l => l.t).join(", ")})을 줄이면 효과가 더 잘 느껴져요.`
-        : "";
+      const sitLabel = SITUATIONS[age].filter(s => sits.includes(s.k)).map(s => s.t).join(", ");
+      const sitTip = sits.length ? `선택하신 상황(${sitLabel})에 맞춘 설명을 아래 카드에서 함께 확인해 보세요.` : "";
       return `<div class="verdict"><h3>한 줄 총평</h3>
-        <p>${esc(names)} 관리가 우선이에요. 식품으로 기본 식단을 채우고, 건강기능식품은 부족한 부분을 보충하는 용도로 생각해 보세요. ${ageTip} ${lifeTip}</p>
+        <p>${esc(names)} 관리가 우선이에요. 식품으로 기본 식단을 채우고, 건강기능식품은 부족한 부분을 보충하는 용도로 생각해 보세요. ${ageTip} ${sitTip}</p>
         <p class="fine">이 내용은 일반적인 참고 정보이며, 복용 전에는 약사나 의사와 상의하세요.</p></div>`;
-    }
-
-    function renderLife() {
-      document.getElementById("life").innerHTML = LIFE.map(l =>
-        `<button type="button" class="chip-btn ${lifeSel.includes(l.k) ? "on" : ""}" onclick="toggleLife('${l.k}')">${l.t}</button>`
-      ).join("");
-    }
-
-    function runCheck() {
-      const msg = document.getElementById("life-msg");
-      const text = document.getElementById("free").value;
-      const want = {};
-      LIFE.filter(l => lifeSel.includes(l.k)).forEach(l => l.topics.forEach(t => { want[t] = (want[t] || 0) + 2; }));
-      Object.entries(TEXT_TOPICS).forEach(([kw, t]) => { if (text.includes(kw)) want[t] = (want[t] || 0) + 1; });
-
-      const list = visibleConcerns()
-        .map(c => ({ c, score: topicsOf(c).reduce((sum, t) => sum + (want[t] || 0), 0) }))
-        .filter(x => x.score > 0)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 2);
-
-      if (list.length === 0) {
-        msg.textContent = "해당하는 고민을 찾지 못했어요. 위 3단계에서 직접 골라 주세요.";
-        return;
-      }
-      msg.textContent = "";
-      sel = list.map(x => x.c.id);
-      render();
-      document.getElementById("results").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -517,7 +498,7 @@
       if (g === "male" || g === "m") gender = "m"; else if (g === "female" || g === "f") gender = "f";
       autoPick();
       render();
-      renderLife();
+      renderSits();
     });
   </script>
 </body>
