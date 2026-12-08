@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>vitapick 건강생활 | 맞춤 영양제·건강식품 비교 가이드</title>
+  <meta name="description" content="여성·남성 건강 고민별 추천 음식, 핵심 성분 고르는 기준, 실시간 추천 제품 스펙 비교표를 한눈에 확인하세요." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FAF9F6;
+      --bg-card: #FFFFFF;
+      --bg-soft-green: #EBF3EE;
+      --bg-soft-warm: #F5F1E8;
+      --primary-green: #2E5A44;
+      --brand-blue: #0056B3;
+      --accent-warm: #C86D51;
+      --accent-warm-hover: #B25B40;
+      --text-main: #222524;
+      --text-sub: #555B58;
+      --text-muted: #7B827E;
+      --border-light: #E4E6E3;
+      --shadow-sm: 0 2px 10px rgba(34, 37, 36, 0.04);
+      --shadow-md: 0 6px 20px rgba(46, 90, 68, 0.08);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      font-size: 17px;
+      line-height: 1.75;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--brand-blue);
+      font-weight: 700;
+      font-size: 1.3rem;
+      letter-spacing: -0.02em;
+    }
+
+    .blog-link-btn {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--primary-green);
+      text-decoration: none;
+      border: 1.5px solid var(--primary-green);
+      padding: 7px 16px;
+      border-radius: var(--radius-pill);
+      transition: all 0.2s;
+    }
+
+    .blog-link-btn:hover { background: var(--primary-green); color: #fff; }
+
+    main { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+
+    .disclosure-banner {
+      background-color: var(--bg-soft-warm);
+      border: 1px solid #E8E0D0;
+      color: var(--text-sub);
+      font-size: 0.86rem;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .hero-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 32px 26px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 26px;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      color: var(--primary-green);
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: 1.72rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    .hero-desc { color: var(--text-sub); font-size: 1.02rem; margin-bottom: 18px; }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .tag-pill {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-light);
+      color: var(--text-sub);
+      font-size: 0.86rem;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+    }
+
+    .step-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+
+    .step-header { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+
+    .step-num {
+      background: var(--primary-green);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: var(--radius-pill);
+    }
+
+    .step-title { font-size: 1.22rem; font-weight: 700; }
+
+    .gender-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .gender-btn {
+      background: var(--bg-card);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 18px 14px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .gender-btn span.sub { font-size: 0.86rem; font-weight: 400; color: var(--text-sub); }
+
+    .gender-btn.active {
+      background: var(--bg-soft-green);
+      border-color: var(--primary-green);
+      color: var(--primary-green);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .gender-btn.active span.sub { color: var(--primary-green); }
+
+    .concern-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+
+    @media (min-width: 640px) {
+      .concern-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .concern-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .concern-btn:hover { border-color: var(--primary-green); transform: translateY(-2px); }
+
+    .concern-btn.active {
+      background: var(--primary-green);
+      border-color: var(--primary-green);
+      color: #fff;
+      box-shadow: var(--shadow-md);
+    }
+
+    .concern-btn .c-title { font-size: 1.05rem; font-weight: 700; }
+    .concern-btn .c-keywords { font-size: 0.84rem; color: var(--text-muted); line-height: 1.4; }
+    .concern-btn.active .c-keywords { color: #DCECE3; }
+
+    .result-wrapper {
+      background: var(--bg-card);
+      border: 2px solid var(--primary-green);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-md);
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-badge {
+      display: inline-block;
+      background: var(--bg-soft-green);
+      color: var(--primary-green);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 10px;
+    }
+
+    .result-title { font-size: 1.45rem; font-weight: 700; margin-bottom: 10px; color: var(--text-main); }
+    .result-summary {
+      color: var(--text-sub);
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .info-block {
+      background: var(--bg-cream);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .info-block h3 {
+      font-size: 1.12rem;
+      color: var(--primary-green);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info-list { padding-left: 20px; color: var(--text-main); }
+    .info-list li { margin-bottom: 8px; }
+
+    .blog-article-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .blog-article-link { color: var(--primary-green); font-weight: 700; text-decoration: underline; font-size: 0.96rem; }
+
+    .table-section-title { font-size: 1.18rem; font-weight: 700; margin: 26px 0 12px; color: var(--text-main); }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      margin-bottom: 28px;
+    }
+
+    table { width: 100%; border-collapse: collapse; min-width: 540px; background: var(--bg-card); }
+    th {
+      background: var(--bg-soft-green);
+      color: var(--primary-green);
+      font-weight: 700;
+      text-align: left;
+      padding: 14px 16px;
+      font-size: 0.95rem;
+      border-bottom: 1.5px solid #CFE0D6;
+    }
+    td { padding: 15px 16px; border-bottom: 1px solid var(--border-light); font-size: 0.96rem; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+
+    .type-tag {
+      display: inline-block;
+      background: var(--bg-soft-warm);
+      color: #6B532C;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .api-products-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .api-products-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .product-card {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: box-shadow 0.2s;
+    }
+
+    .product-card:hover { box-shadow: var(--shadow-md); }
+
+    .product-top { display: flex; gap: 14px; align-items: center; }
+
+    .product-thumb {
+      width: 82px;
+      height: 82px;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .product-info { flex: 1; min-width: 0; }
+
+    .rocket-badge {
+      display: inline-block;
+      background: #E7F1FF;
+      color: #0056B3;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+    }
+
+    .product-name {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.4;
+    }
+
+    .product-price {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #B12704;
+      margin-top: 6px;
+    }
+
+    .cta-coupang {
+      display: block;
+      width: 100%;
+      background: var(--accent-warm);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 11px 16px;
+      border-radius: 8px;
+      text-align: center;
+      transition: background 0.2s;
+    }
+
+    .cta-coupang:hover { background: var(--accent-warm-hover); }
+
+    .loading-box {
+      text-align: center;
+      padding: 28px;
+      background: var(--bg-cream);
+      border-radius: var(--radius-md);
+      color: var(--text-sub);
+      font-size: 0.95rem;
+    }
+
+    .medical-notice {
+      margin-top: 24px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      background: #F4F5F3;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+    }
+
+    footer {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 20px 50px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      border-top: 1px solid var(--border-light);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a href="#" class="brand-logo">
+        <span>🌿 vitapick 건강생활</span>
+      </a>
+      <a href="https://blog.naver.com/bknms2007" target="_blank" rel="noopener" class="blog-link-btn">vitapick 블로그 홈 →</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="disclosure-banner">
+      안내: 이 페이지의 추천 제품 링크는 쿠팡 파트너스 활동의 일환으로, 구매 발생 시 일정액의 수수료를 제공받습니다.
+    </div>
+
+    <section class="hero-box">
+      <span class="hero-eyebrow">우리 부모님과 나를 위한 맞춤 건강 가이드</span>
+      <h1 class="hero-title">내 몸 상태에 딱 맞는<br>음식과 영양제,<br>10초 만에 비교해 보세요</h1>
+      <p class="hero-desc">
+        광고성 추천 대신 <strong>함께 챙길 음식, 핵심 성분 함량 기준, 실제 제품 스펙 비교표</strong>만 꼭 필요한 것만 정리했습니다.
+      </p>
+      <div class="tag-row">
+        <span class="tag-pill">#4060건강관리</span>
+        <span class="tag-pill">#음식효능백과</span>
+        <span class="tag-pill">#영양제고르는법</span>
+        <span class="tag-pill">#시니어리빙템</span>
+        <span class="tag-pill">#혈당·관절·갱년기</span>
+      </div>
+    </section>
+
+    <section class="step-section">
+      <div class="step-header">
+        <span class="step-num">1단계</span>
+        <h2 class="step-title">대상 성별을 먼저 선택해 주세요</h2>
+      </div>
+      <div class="gender-grid">
+        <button type="button" id="btn-female" class="gender-btn active" onclick="selectGender('female')">
+          👩 여성
+          <span class="sub">갱년기 · 뼈건강 · 혈당 · 부종 케어</span>
+        </button>
+        <button type="button" id="btn-male" class="gender-btn" onclick="selectGender('male')">
+          👨 남성
+          <span class="sub">전립선 · 혈압 · 간건강 · 근력 케어</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="step-section">
+      <div class="step-header">
+        <span class="step-num">2단계</span>
+        <h2 class="step-title">가장 신경 쓰이는 건강 고민을 눌러주세요</h2>
+      </div>
+      <div id="concern-container" class="concern-grid"></div>
+    </section>
+
+    <section id="result-container" class="result-wrapper" aria-live="polite"></section>
+
+    <div class="medical-notice">
+      ※ 본 페이지의 내용은 일반적인 건강·영양 정보이며, 질병의 진단 및 치료를 대신하지 않습니다. 기저질환이 있거나 복용 중인 약물이 있다면 반드시 전문의 또는 약사와 상의하세요.
+    </div>
+  </main>
+
+  <footer>
+    <p><strong>vitapick 건강생활</strong> · 생활건강 · 노인건강 · 음식효능 · 리빙 큐레이션</p>
+    <p style="margin-top:6px;">© 2026 vitapick Healthy Life. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const HEALTH_DATA = {
+      female: [
+        {
+          id: "f-menopause",
+          title: "갱년기 · 열감 · 수면",
+          keywords: "이소플라본 · 회화나무 · 수면유산균",
+          searchKeyword: "식약처 인증 회화나무열매추출물 갱년기",
+          summary: "여성호르몬 감소로 인한 얼굴 화끈거림, 밤중 잦은 깸, 감정 기복이 나타날 때는 식물성 에스트로겐과 신경 이완 성분을 함께 살피는 것이 좋습니다.",
+          foods: [
+            "검은콩·두부·청국장: 천연 이소플라본이 풍부해 호르몬 균형 완화에 도움",
+            "석류·칡즙: 식물성 에스트로겐과 폴리페놀 함유 (당분 함량 확인 필수)",
+            "따뜻한 대추차·캐모마일차: 취침 1시간 전 심신 안정과 숙면 유도"
+          ],
+          blogTitle: "vitapick 건강생활 블로그에서 관련 건강 글 더 보기 →",
+          blogUrl: "https://blog.naver.com/bknms2007",
+          criteria: [
+            "식약처 기능성 인정 원료(회화나무열매추출물, 백수오 등 복합추출물, 대두이소플라본) 여부 확인",
+            "밤에 잠들기 어렵다면 락티움(유단백가수분해물) 또는 테아닌 배합 여부 체크",
+            "유방·자궁 관련 질환 이력이 있다면 섭취 전 전문의 상담 필수"
+          ],
+          specs: [
+            { type: "갱년기 종합 케어형", ingredient: "회화나무열매추출물 + 비타민D · K", spec: "안면홍조와 뼈 건강을 동시에 관리하고 싶은 여성 추천" },
+            { type: "숙면 · 스트레스 집중형", ingredient: "락티움 300mg + 마그네슘 + 테아닌", spec: "새벽에 자주 깨고 피로가 풀리지 않는 분께 적합" },
+            { type: "식품형 간편 섭취", ingredient: "저당 국내산 검은콩 두유 / 석류 콜라겐", spec: "알약 삼키기 부담스럽고 간식 대용으로 챙기고 싶은 분" }
+          ]
+        },
+        {
+          id: "f-bone",
+          title: "골다공증 · 무릎 관절",
+          keywords: "칼슘·마그네슘·비타민D · 콘드로이친",
+          searchKeyword: "해조칼슘 마그네슘 비타민D K2",
+          summary: "폐경 이후 골밀도가 빠르게 낮아지고 무릎 계단 오르내리기가 뻐근해집니다. 칼슘은 단독 섭취보다 흡수율을 높이는 배합 비율이 핵심입니다.",
+          foods: [
+            "멸치·뱅어포·무청 시래기: 흡수율 좋은 천연 칼슘과 식이섬유 공급",
+            "표고버섯·연어·달걀노른자: 칼슘 흡수를 돕는 비타민D 풍부",
+            "도가니탕·보스웰리아차: 관절 연골 주변 보온과 수분 보충"
+          ],
+          blogTitle: "vitapick 건강생활 블로그에서 관련 건강 글 더 보기 →",
+          blogUrl: "https://blog.naver.com/bknms2007",
+          criteria: [
+            "칼슘과 마그네슘이 2:1 비율로 배합되어 위장 부담과 석회화 걱정을 줄였는지 확인",
+            "비타민D3 및 비타민K2가 함께 들어있어야 뼈까지 칼슘이 정확히 도달",
+            "무릎 뻣뻣함이 동반된다면 소연골 유래 콘드로이친(1,200mg 기준) 또는 MSM 확인"
+          ],
+          specs: [
+            { type: "골밀도 집중 배합", ingredient: "해조칼슘 + 마그네슘(2:1) + 비타민D · K2", spec: "속 쓰림 적은 식물성 해조칼슘, 골감소증 예방 목적 추천" },
+            { type: "무릎 연골 · 통증 케어", ingredient: "콘드로이친 1,200mg + 보스웰리아 추출물", spec: "산책이나 계단 이용 시 무릎 뻐근함을 자주 느끼는 분" },
+            { type: "시니어 리빙 보조템", ingredient: "무릎 온열 마사지기", spec: "비 오는 날이나 겨울철 무릎 시림이 심한 부모님 선물용" }
+          ]
+        },
+        {
+          id: "f-sugar",
+          title: "혈당 · 나잇살 관리",
+          keywords: "바나바잎 · 애사비 · 식이섬유",
+          searchKeyword: "바나바잎추출물 코로솔산 혈당",
+          summary: "예전과 똑같이 먹어도 뱃살이 늘고 식후에 유독 졸음이 쏟아진다면 식후 혈당 스파이크를 먼저 잡아야 합니다.",
+          foods: [
+            "식전 생채소(양배추·오이) + 올리브오일: 탄수화물 흡수 속도를 늦추는 거꾸로 식사법",
+            "여주·돼지감자·귀리밥: 식후 혈당 상승 억제에 도움을 주는 대표 식재료",
+            "유기농 사과초모식초(애사비): 식전 물에 희석해 마시면 인슐린 민감도 개선"
+          ],
+          blogTitle: "vitapick 건강생활 블로그에서 관련 건강 글 더 보기 →",
+          blogUrl: "https://blog.naver.com/bknms2007",
+          criteria: [
+            "바나바잎 추출물 지표성분인 '코로솔산' 일일 최대 함량(1.3mg) 충족 여부",
+            "애사비(사과초모식초) 선택 시 설탕·액상과당 무첨가 및 초모(Mother) 함유 확인",
+            "원활한 배변과 당 흡수를 줄이려면 난소화성말토덱스트린(식이섬유) 병행 추천"
+          ],
+          specs: [
+            { type: "식후 혈당컷 정제형", ingredient: "바나바잎추출물(코로솔산 1.3mg) + 크롬", spec: "흰쌀밥·빵·면 섭취가 잦고 식후 혈당 수치가 신경 쓰이는 분" },
+            { type: "식전 루틴 음료형", ingredient: "유기농 사과초모식초(애사비) 스틱형", spec: "시큼한 원액이 부담스럽고 외식할 때도 간편히 챙길 분" },
+            { type: "가정용 관리 기기", ingredient: "가정용 혈당측정기 세트", spec: "공복·식후 2시간 혈당 변화를 직접 기록하며 관리할 분" }
+          ]
+        },
+        {
+          id: "f-vitality",
+          title: "기력 저하 · 빈혈 · 부종",
+          keywords: "철분 · 알부민 · 호박즙·팥물",
+          searchKeyword: "고함량 알부민 액상 앰플",
+          summary: "아침에 일어나기 힘들고 저녁이면 다리와 손이 붓는 증상은 단백질·미네랄 부족 및 순환 저하의 신호일 수 있습니다.",
+          foods: [
+            "소고기 살코기·시금치·미역: 혈액 생성에 필요한 철분과 엽산 보충",
+            "달걀흰자·북엇국: 체내 수분 균형과 기력 회복을 돕는 양질의 단백질",
+            "늙은 호박·붉은 팥·옥수수수염차: 나트륨 배출과 아침 붓기 완화에 유익"
+          ],
+          blogTitle: "vitapick 건강생활 블로그에서 관련 건강 글 더 보기 →",
+          blogUrl: "https://blog.naver.com/bknms2007",
+          criteria: [
+            "빈혈·어지럼증이 있다면 위장 장애가 적은 비헴철(유기산 철분) + 비타민C 배합 선택",
+            "기력이 크게 떨어졌을 땐 고함량 알부민 또는 아미노산 액상 앰플이 흡수가 빠름",
+            "호박즙·팥물은 합성착향료와 당류(액상과당)가 없는 100% 원물 추출인지 확인"
+          ],
+          specs: [
+            { type: "빠른 기력 보충 앰플", ingredient: "고함량 알부민 복합액 + L-아르기닌 · 비타민B군", spec: "큰 병치레 후나 만성 무기력감으로 빠른 활력이 필요한 분" },
+            { type: "속 편한 철분제", ingredient: "비헴철 24mg + 비타민C + 엽산", spec: "변비·속 쓰림 없이 어지럼증과 안색 개선을 원하는 분" },
+            { type: "순환 · 붓기 케어 식품", ingredient: "무첨가 100% 국산 늙은호박·팥 진액", spec: "저녁마다 종아리가 묵직하고 아침 얼굴 붓기가 고민인 분" }
+          ]
+        },
+        {
+          id: "f-eye",
+          title: "눈 침침함 · 건조증",
+          keywords: "루테인·지아잔틴 · 오메가3",
+          searchKeyword: "루테인지아잔틴 rTG 오메가3",
+          summary: "스마트폰과 TV 시청 후 글씨가 흐릿해지고 눈이 뻑뻑하다면 황반 색소 보충과 눈물막 기름층 보호를 동시에 챙겨야 합니다.",
+          foods: [
+            "시금치·케일·브로콜리: 천연 루테인과 지아잔틴이 가장 풍부한 녹황색 채소",
+            "고등어·연어·들기름: 안구 건조 완화를 돕는 오메가3 지방산 공급",
+            "블루베리·결명자차: 눈의 피로도와 안압 상승 완화에 도움"
+          ],
+          blogTitle: "vitapick 건강생활 블로그에서 관련 건강 글 더 보기 →",
+          blogUrl: "https://blog.naver.com/bknms2007",
+          criteria: [
+            "루테인 단독보다 중심 시력을 담당하는 '지아잔틴'이 함께 들어간 복합 추출물(10:2 또는 5:1 비율) 선택",
+            "눈이 시리고 건조하다면 식약처 인정 '건조한 눈 개선' rTG 오메가3 병행",
+            "식물성 캡슐 및 개별 PTP 포장으로 산패 위험을 줄였는지 확인"
+          ],
+          specs: [
+            { type: "황반 노화 집중 케어", ingredient: "루테인지아잔틴 복합추출물 20mg + 아연", spec: "책이나 스마트폰 글씨가 침침하고 흐리게 보이는 분 추천" },
+            { type: "눈 건조 · 뻑뻑함 동시 케어", ingredient: "루테인지아잔틴 + 초임계 rTG 오메가3", spec: "바람 불면 눈물이 나고 모래알이 굴러가는 듯 뻑뻑한 분" },
+            { type: "눈 피로 리빙 케어템", ingredient: "온열 수면 눈 마사지기", spec: "잠들기 전 눈 주변 기름샘을 녹여 피로를 풀고 싶은 분" }
+          ]
+        },
+        {
+          id: "f-living",
+          title: "시니어 뷰티 · 숙면 리빙템",
+          keywords: "저분자 콜라겐 · 경추베개 · 온열찜질기",
+          searchKeyword: "식약처 인증 저분자 콜라겐 펩타이드",
+          summary: "탄력 저하와 깊은 잠을 방해하는 목·어깨 결림은 먹는 이너뷰티와 수면 환경 개선 리빙템을 함께 바꾸면 체감이 빠릅니다.",
+          foods: [
+            "연어 껍질·명태 껍질·닭발 육수: 어류 유래 저분자 콜라겐 섭취",
+            "파프리카·키위·토마토: 체내 콜라겐 합성을 돕는 비타민C와 라이코펜",
+            "따뜻한 우유·바나나: 트립토판과 마그네슘이 풍부해 근육 이완에 도움"
+          ],
+          blogTitle: "vitapick 건강생활 블로그에서 관련 건강 글 더 보기 →",
+          blogUrl: "https://blog.naver.com/bknms2007",
+          criteria: [
+            "콜라겐은 흡수율이 높은 500달톤(Da) 이하 저분자 피쉬콜라겐 및 식약처 기능성 인정 여부 확인",
+            "베개는 너무 높지 않고 목의 C커브를 받쳐주며 통세탁이 가능한 위생 소재인지 체크",
+            "온열기기는 전자파 인증(EMF)과 자동 전원 차단 타이머가 있는지 필수 확인"
+          ],
+          specs: [
+            { type: "피부 탄력 · 보습 이너뷰티", ingredient: "식약처 인증 저분자 콜라겐 펩타이드 + 히알루론산", spec: "피부 건조함과 탄력 저하가 신경 쓰이는 여성 추천" },
+            { type: "숙면 경추 지지 리빙템", ingredient: "인체공학 C커브 경추 메모리폼/통세탁 베개", spec: "아침마다 뒷목이 뻐근하고 자는 동안 뒤척임이 심한 분" },
+            { type: "체온 유지 · 순환 리빙템", ingredient: "EMF 인증 탄소 온열 어깨·복부 찜질기", spec: "아랫배가 차갑고 어깨 근육이 자주 뭉치는 분께 추천" }
+          ]
+        }
+      ],
+
+      male: [
+        {
+          id: "m-prostate",
+          title: "전립선 · 야간뇨 케어",
+          keywords: "쏘팔메토 · 호박씨유 · 아연",
+          searchKeyword: "초임계 쏘팔메토 로르산 아연",
+          summary: "밤에 소변 때문에 2번 이상 깨거나 소변 줄기가 약해지고 잔뇨감이 남는다면 전립선 건강과 하체 순환 관리를 시작해야 합니다.",
+          foods: [
+            "익힌 토마토 + 올리브오일: 전립선 보호 성분인 라이코펜 흡수율 극대화",
+            "호박씨·굴·견과류: 남성 생식기관과 면역에 필수적인 아연·셀레늄 풍부",
+            "마늘·부추·검은콩: 하체 혈류 개선과 기력 보충에 도움"
+          ],
+          blogTitle: "vitapick 건강생활 블로그에서 관련 건강 글 더 보기 →",
+          blogUrl: "https://blog.naver.com/bknms2007",
+          criteria: [
+            "쏘팔메토 열매추출물 지표성분인 '로르산' 일일 섭취량(70~115mg) 충족 여부 확인",
+            "수입산 저가 원료 대신 미국산·인도산 등 원산지가 투명하고 초임계 추출인지 체크",
+            "지구력 증진을 원한다면 옥타코사놀과 아연이 함께 배합된 복합 제품 유리"
+          ],
+          specs: [
+            { type: "전립선 집중 관리형", ingredient: "초임계 쏘팔메토(로르산 115mg) + 호박씨유 + 아연", spec: "야간뇨와 잔뇨감으로 숙면을 방해받는 남성 추천" },
+            { type: "전립선 + 지구력 복합형", ingredient: "쏘팔메토 + 옥타코사놀 + 비타민B군", spec: "배뇨 불편감과 함께 전반적인 체력 저하를 느끼는 분" },
+            { type: "하체 보온 리빙템", ingredient: "남성용 원적외선 좌훈·온열 방석", spec: "오래 앉아 일하거나 겨울철 아랫배·회음부 냉증이 있는 분" }
+          ]
+        },
+        {
+          id: "m-joint",
+          title: "관절 · 허리 · 근력 유지",
+          keywords: "보스웰리아 · MSM · 산양유 단백질",
+          searchKeyword: "MSM 보스웰리아 관절 영양제",
+          summary: "중년 이후 매년 근육량이 줄어들면 허리와 무릎 관절이 받는 하중이 커집니다. 관절 염증 완화와 단백질 보충을 함께 챙겨야 합니다.",
+          foods: [
+            "닭가슴살·달걀·두부·생선: 매 끼니 손바닥 크기만큼 단백질 분할 섭취",
+            "강황(카레)·생강·체리: 운동 후 관절과 근육의 미세 염증 완화에 도움",
+            "멸치·우유·치즈: 근수축과 뼈 건강을 지탱하는 칼슘 공급"
+          ],
+          blogTitle: "vitapick 건강생활 블로그에서 관련 건강 글 더 보기 →",
+          blogUrl: "https://blog.naver.com/bknms2007",
+          criteria: [
+            "관절 통증·뻣뻣함 완화에는 식약처 기능성 인정 MSM(식이유황 1,500~2,000mg) 또는 보스웰리아 확인",
+            "단백질 보충제는 소화가 편한 산양유 단백질 또는 동물성+식물성 균형 배합 선택",
+            "근육 합성을 돕는 필수아미노산(류신)과 비타민D 포함 여부 체크"
+          ],
+          specs: [
+            { type: "관절 · 허리 뻣뻣함 케어", ingredient: "MSM(식이유황) 2,000mg + 보스웰리아 + 비타민D", spec: "등산, 골프, 운전 후 허리와 무릎 관절이 뻐근한 남성 추천" },
+            { type: "속 편한 근력 보충 단백질", ingredient: "산양유 단백질 + 분리유청단백 + 류신", spec: "우유 마시면 배가 아프고 식사량이 줄어 근육이 빠지는 분" },
+            { type: "허리 보호 리빙템", ingredient: "통기성 메쉬 허리 지지 보호대 / 자세교정 방석", spec: "장시간 운전이나 책상 업무로 허리 부담이 큰 분께 적합" }
+          ]
+        },
+        {
+          id: "m-blood",
+          title: "혈압 · 중성지방 · 콜레스테롤",
+          keywords: "코엔자임Q10 · rTG 오메가3 · 홍국",
+          searchKeyword: "초임계 rTG 오메가3 코엔자임Q10",
+          summary: "건강검진에서 혈압 경계 수치나 중성지방·LDL 콜레스테롤 주의 판정을 받았다면 혈관 탄력과 혈행 개선을 동시에 관리해야 합니다.",
+          foods: [
+            "고등어·꽁치·호두·들기름: 혈중 중성지방 수치를 낮추는 오메가3 급원",
+            "양파·마늘·비트·시금치: 혈관 확장을 돕는 퀘르세틴과 질산염 풍부",
+            "귀리·보리·해조류(미역·다시마): 콜레스테롤 배출을 돕는 수용성 식이섬유"
+          ],
+          blogTitle: "vitapick 건강생활 블로그에서 관련 건강 글 더 보기 →",
+          blogUrl: "https://blog.naver.com/bknms2007",
+          criteria: [
+            "오메가3는 체내 흡수율이 높은 rTG 형태이며 EPA+DHA 합이 900~1,000mg 이상인지 확인",
+            "높은 혈압 감소 기능성을 원한다면 '코엔자임Q10(90~100mg)' 배합 여부 체크",
+            "콜레스테롤 개선 기능성 원료인 '홍국(모나콜린K)' 섭취 시 스타틴 계열 약물과 중복 여부 확인"
+          ],
+          specs: [
+            { type: "혈압 + 혈행 동시 케어", ingredient: "초임계 rTG 오메가3(1,000mg) + 코엔자임Q10(100mg)", spec: "혈압과 중성지방 수치를 한 번에 관리하고 싶은 남성 추천" },
+            { type: "콜레스테롤 집중 관리형", ingredient: "홍국(모나콜린K) + rTG 오메가3 + 비타민E", spec: "회식과 육류 섭취가 잦아 LDL 콜레스테롤 수치가 높은 분" },
+            { type: "가정용 혈압 관리 기기", ingredient: "식약처 인증 상완식(팔뚝형) 자동 혈압계", spec: "아침·저녁 정확한 혈압 추이를 집에서 기록할 분께 필수" }
+          ]
+        },
+        {
+          id: "m-liver",
+          title: "간 건강 · 만성 피로",
+          keywords: "밀크씨슬 · 아르기닌 · 비타민B군",
+          searchKeyword: "밀크씨슬 실리마린 비타민B군",
+          summary: "충분히 자도 몸이 무겁고 잦은 야근과 회식으로 간 수치가 걱정된다면 간세포 보호 성분과 에너지 대사 비타민을 채워야 합니다.",
+          foods: [
+            "바지락·재첩·북엇국: 간 해독과 담즙 분비를 돕는 타우린·메티오닌 풍부",
+            "부추·브로콜리·울금: 활성산소를 줄이고 간 효소 작용을 돕는 채소",
+            "현미·돼지고기 안심·견과류: 피로 물질 배출을 돕는 천연 비타민B1·B군"
+          ],
+          blogTitle: "vitapick 건강생활 블로그에서 관련 건강 글 더 보기 →",
+          blogUrl: "https://blog.naver.com/bknms2007",
+          criteria: [
+            "밀크씨슬 추출물의 핵심 지표성분 '실리마린' 130mg(일일 기준치 100%) 충족 확인",
+            "피로 회복 체감을 높이려면 고함량 비타민B군(B1, B2, B6, B12) 복합 배합 제품 유리",
+            "활력·운동 수행 능력이 떨어진 경우 L-아르기닌(고함량 액상형) 병행 추천"
+          ],
+          specs: [
+            { type: "간 보호 + 피로 회복 기본형", ingredient: "밀크씨슬(실리마린 130mg) + 고함량 비타민B군 8종", spec: "잦은 회식과 야근으로 아침 기상이 힘든 직장인·자영업자" },
+            { type: "활력 부스팅 액상형", ingredient: "고함량 L-아르기닌 6,000mg + 타우린 + 아연", spec: "오후만 되면 체력이 방전되고 운동 전후 활력이 필요한 분" },
+            { type: "간 건강 차(Tea) 대용", ingredient: "무카페인 국내산 헛개열매·벌나무 진액", spec: "커피 대신 수시로 마시며 수분과 간 건강을 챙기고 싶은 분" }
+          ]
+        },
+        {
+          id: "m-brain",
+          title: "눈 노화 · 기억력 감퇴",
+          keywords: "루테인·아스타잔틴 · 포스파티딜세린",
+          searchKeyword: "포스파티딜세린 기억력 영양제",
+          summary: "운전할 때 시야가 침침하거나 방금 하려던 말과 이름이 잘 떠오르지 않는다면 눈의 초점 조절력과 두뇌 인지력을 함께 챙기세요.",
+          foods: [
+            "등푸른생선(고등어·삼치) · 호두: 뇌세포막 구성과 혈류 개선을 돕는 DHA 풍부",
+            "달걀노른자·대두: 기억력 전달 물질(아세틸콜린)의 원료인 레시틴 함유",
+            "당근·시금치·블루베리: 눈의 피로와 노화를 늦추는 항산화 색소 풍부"
+          ],
+          blogTitle: "vitapick 건강생활 블로그에서 관련 건강 글 더 보기 →",
+          blogUrl: "https://blog.naver.com/bknms2007",
+          criteria: [
+            "장시간 운전·모니터 업무로 눈의 초점 조절이 피로하다면 '아스타잔틴(헤마토코쿠스)' 배합 확인",
+            "기억력 개선 기능성을 원한다면 식약처 인정 '포스파티딜세린(300mg)' 또는 징코(은행잎추출물) 확인",
+            "뇌 혈행 개선을 위해 DHA 함량이 높은 오메가3와 함께 섭취 시 시너지"
+          ],
+          specs: [
+            { type: "눈 피로 · 초점 조절 집중형", ingredient: "루테인지아잔틴 + 아스타잔틴(6mg 이상)", spec: "야간 운전이 잦고 모니터를 오래 보아 눈이 쉽게 피로한 남성" },
+            { type: "기억력 · 인지력 케어형", ingredient: "포스파티딜세린 300mg + 은행잎추출물 + 비타민E", spec: "단어 기억력이 예전 같지 않고 집중력 유지가 필요한 분" },
+            { type: "간편 두뇌 영양 간식", ingredient: "무염 하루견과 (호두·아몬드·브라질너트 구성)", spec: "출출할 때 과자 대신 뇌 건강과 항산화를 챙기고 싶은 분" }
+          ]
+        },
+        {
+          id: "m-living",
+          title: "건강 측정 · 생활 편의템",
+          keywords: "가정용 혈압계 · 저주파 마사지기 · 자세교정템",
+          searchKeyword: "식약처 인증 상완식 자동 혈압계",
+          summary: "중장년 남성은 병원 방문을 미루는 경우가 많아, 집에서 매일 수치를 확인하고 굳은 근육을 풀어주는 생활 건강 기기가 큰 도움이 됩니다.",
+          foods: [
+            "바나나·감자·토마토: 나트륨 배출을 도와 혈압 안정에 유익한 칼륨 식품",
+            "생강차·대추차: 근육 긴장 완화와 말초 혈액순환 촉진",
+            "물(하루 1.5L 이상): 혈액 점도를 낮추고 대사를 원활하게 하는 기본 습관"
+          ],
+          blogTitle: "vitapick 건강생활 블로그에서 관련 건강 글 더 보기 →",
+          blogUrl: "https://blog.naver.com/bknms2007",
+          criteria: [
+            "혈압계는 손목형보다 정확도가 높은 팔뚝형(상완식)이며 식약처 의료기기 인증 여부 확인",
+            "마사지기는 뼈나 척추를 직접 강하게 때리는 제품보다 근육층을 부드럽게 이완하는 방식 선택",
+            "사용법이 직관적이고 화면 글씨가 커서 부모님도 쉽게 누를 수 있는 디자인 추천"
+          ],
+          specs: [
+            { type: "필수 건강 측정 기기", ingredient: "식약처 인증 상완식 자동 혈압계 (큰 화면)", spec: "가족력이나 혈압 경계 수치가 있어 매일 체크해야 하는 가정 필수템" },
+            { type: "목 · 어깨 · 종아리 이완템", ingredient: "무선 온열 목·어깨 마사지기 / 공기압 종아리 마사지기", spec: "운전·서서 일하는 시간이 많아 하체와 어깨가 자주 뭉치는 분" },
+            { type: "낙상 · 무릎 보호 생활템", ingredient: "미끄럼 방지 욕실 매트 & 센서 안전등", spec: "밤중 화장실 이동 시 어두운 복도에서 발 헛디딤을 예방하는 안전템" }
+          ]
+        }
+      ]
+    };
+
+    let currentGender = 'female';
+    let currentConcernId = 'f-menopause';
+
+    function selectGender(gender) {
+      currentGender = gender;
+      document.getElementById('btn-female').classList.toggle('active', gender === 'female');
+      document.getElementById('btn-male').classList.toggle('active', gender === 'male');
+
+      const list = HEALTH_DATA[gender];
+      currentConcernId = list[0].id;
+      renderConcerns();
+      renderResult();
+    }
+
+    function renderConcerns() {
+      const container = document.getElementById('concern-container');
+      const list = HEALTH_DATA[currentGender];
+
+      container.innerHTML = list.map(item => `
+        <button type="button"
+          class="concern-btn ${item.id === currentConcernId ? 'active' : ''}"
+          onclick="selectConcern('${item.id}')">
+          <span class="c-title">${item.title}</span>
+          <span class="c-keywords">${item.keywords}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectConcern(id) {
+      currentConcernId = id;
+      renderConcerns();
+      renderResult();
+      const resultEl = document.getElementById('result-container');
+      if (window.innerWidth < 768) {
+        resultEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    async function loadCoupangProducts(keyword) {
+      const listContainer = document.getElementById('api-products-area');
+      if (!listContainer) return;
+
+      listContainer.innerHTML = `<div class="loading-box">🔍 '${keyword}' 관련 인기 제품을 실시간으로 불러오는 중입니다...</div>`;
+
+      try {
+        const response = await fetch(`/api/coupang?keyword=${encodeURIComponent(keyword)}`);
+        const result = await response.json();
+        const products = result?.data?.productData || [];
+
+        if (products.length === 0) {
+          listContainer.innerHTML = `
+            <div class="loading-box">
+              현재 실시간 연동 대기 중입니다. 잠시 후 다시 확인해 주세요.
+            </div>`;
+          return;
+        }
+
+        listContainer.innerHTML = `
+          <div class="api-products-grid">
+            ${products.map(p => `
+              <div class="product-card">
+                <div class="product-top">
+                  <img src="${p.productImage}" alt="${p.productName}" class="product-thumb" loading="lazy" />
+                  <div class="product-info">
+                    ${p.isRocket ? '<span class="rocket-badge">🚀 로켓배송</span>' : ''}
+                    <div class="product-name">${p.productName}</div>
+                    <div class="product-price">${Number(p.productPrice).toLocaleString()}원</div>
+                  </div>
+                </div>
+                <a href="${p.productUrl}" target="_blank" rel="noopener noreferrer nofollow" class="cta-coupang">
+                  쿠팡에서 상세 스펙·후기 보기 →
+                </a>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } catch (err) {
+        listContainer.innerHTML = `<div class="loading-box">제품 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</div>`;
+      }
+    }
+
+    function renderResult() {
+      const list = HEALTH_DATA[currentGender];
+      const data = list.find(item => item.id === currentConcernId) || list[0];
+      const genderLabel = currentGender === 'female' ? '여성' : '남성';
+
+      const foodsHtml = data.foods.map(f => `<li>${f}</li>`).join('');
+      const criteriaHtml = data.criteria.map(c => `<li>${c}</li>`).join('');
+      const specsHtml = data.specs.map(s => `
+        <tr>
+          <td><span class="type-tag">${s.type}</span></td>
+          <td><strong>${s.ingredient}</strong></td>
+          <td>${s.spec}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('result-container').innerHTML = `
+        <span class="result-badge">${genderLabel} 맞춤 큐레이션 결과</span>
+        <h2 class="result-title">${data.title} 관리 가이드</h2>
+        <p class="result-summary">${data.summary}</p>
+
+        <div class="info-block">
+          <h3>🥗 함께 챙기면 좋은 음식과 식습관</h3>
+          <ul class="info-list">${foodsHtml}</ul>
+          <div class="blog-article-box">
+            <span style="font-size:0.9rem; color:var(--text-sub);">더 자세한 음식 효능과 섭취법이 궁금하다면?</span>
+            <a href="${data.blogUrl}" target="_blank" rel="noopener" class="blog-article-link">${data.blogTitle}</a>
+          </div>
+        </div>
+
+        <div class="info-block">
+          <h3>🔍 영양제·건강용품 고르는 핵심 기준 3가지</h3>
+          <ul class="info-list">${criteriaHtml}</ul>
+        </div>
+
+        <h3 class="table-section-title">📊 유형별 핵심 성분 스펙 비교표</h3>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:24%;">추천 유형</th>
+                <th style="width:36%;">핵심 성분 및 스펙</th>
+                <th style="width:40%;">이런 분께 추천해요</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${specsHtml}
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="table-section-title">🛒 기준에 맞는 추천 제품 바로보기</h3>
+        <div id="api-products-area"></div>
+      `;
+
+      loadCoupangProducts(data.searchKeyword);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const genderParam = params.get('gender');
+      if (genderParam === 'male' || genderParam === 'female') {
+        selectGender(genderParam);
+      } else {
+        renderConcerns();
+        renderResult();
+      }
+    });
+  </script>
+</body>
+</html>
