@@ -394,7 +394,10 @@
         const json = await res.json();
         const items = (json && json.data && json.data.productData) || [];
         const words = spec.must.split("|");
-        const hit = items.find(p => words.some(w => String(p.productName).includes(w)));
+        const cands = items
+          .filter(p => words.some(w => String(p.productName).includes(w)))
+          .sort((a, b) => (a.rank || 99) - (b.rank || 99));
+        const hit = cands.find(p => p.isRocket) || cands[0];
         if (!hit) {
           box.innerHTML = `<div class="empty">관련 제품을 찾지 못했습니다.</div>`;
           return;
