@@ -10,38 +10,40 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --green: #1F9D6B;
-      --green-dark: #17704E;
-      --mint: #DDF6EC;
-      --coral: #FF7A59;
-      --sun: #FFC94A;
-      --ink: #1E2A26;
-      --sub: #5B6B65;
-      --muted: #8A9893;
-      --line: #E7ECEA;
-      --bg: #F6FAF8;
-      --radius: 20px;
+      --green: #B9572A;
+      --green-dark: #934320;
+      --mint: #FBEFE4;
+      --coral: #B9572A;
+      --sun: #E8A33D;
+      --ink: #2B2420;
+      --sub: #7A6E64;
+      --muted: #A39A90;
+      --line: #EAE1D3;
+      --bg: #FCF9F3;
+      --radius: 18px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Noto Sans KR', -apple-system, sans-serif; background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.6; word-break: keep-all; }
+    body { font-family: 'Noto Sans KR', -apple-system, sans-serif; background: #F4EFE6; color: var(--ink); font-size: 16px; line-height: 1.6; word-break: keep-all; }
     a { color: inherit; }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 0 18px; }
+    /* 휴대폰 화면(최대 430px)을 기준으로 디자인. 데스크톱에서는 JS가 화면 전체를 비율대로 확대 */
+    .app { max-width: 430px; margin: 0 auto; background: var(--bg); min-height: 100%; }
+    @media (min-width: 700px) { .app { box-shadow: 0 0 40px rgba(0,0,0,.08); } }
+    .wrap { max-width: 430px; margin: 0 auto; padding: 0 16px; }
 
     header { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
-    .head { display: flex; justify-content: space-between; align-items: center; height: 60px; gap: 10px; }
+    .head { display: flex; justify-content: space-between; align-items: center; height: 48px; gap: 10px; }
     .logo { font-weight: 900; font-size: 1.25rem; color: var(--green); text-decoration: none; }
     .blog-btn {
-      font-size: .85rem; font-weight: 700; text-decoration: none; color: #fff; white-space: nowrap;
-      background: linear-gradient(135deg, var(--sun), var(--coral)); padding: 8px 14px; border-radius: 999px;
-      box-shadow: 0 4px 12px rgba(255,122,89,.3);
+      font-size: .72rem; font-weight: 700; text-decoration: none; color: #fff; white-space: nowrap;
+      background: var(--green); padding: 4px 9px; border-radius: 999px;
     }
+    .hdr-back { border: none; background: none; font-family: inherit; font-weight: 900; font-size: .88rem; color: var(--green); cursor: pointer; padding: 0; }
 
-    .notice { margin-top: 16px; font-size: .8rem; color: var(--sub); background: #FFF8E1; border-radius: 12px; padding: 10px 14px; text-align: center; }
+    .notice { margin-top: 8px; font-size: .72rem; color: var(--sub); background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; text-align: center; line-height: 1.4; }
 
-    .hero { margin: 20px 0 6px; background: linear-gradient(135deg, #1F9D6B 0%, #4DA8FF 100%); color: #fff; border-radius: var(--radius); padding: 26px 24px; position: relative; overflow: hidden; }
-    .hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 170px; height: 170px; border-radius: 50%; background: rgba(255,255,255,.15); }
-    .hero h1 { font-size: 1.55rem; font-weight: 900; line-height: 1.35; position: relative; z-index: 1; }
-    .hero p { margin-top: 8px; opacity: .93; font-size: .95rem; position: relative; z-index: 1; }
+    .hero { margin: 10px 0 0; background: #fff; color: var(--ink); border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--line); }
+    .hero h1 { font-size: 1.1rem; font-weight: 900; line-height: 1.35; color: var(--green); }
+    .hero p { display: none; }
 
     .section { margin-top: 18px; }
     .section-title { font-weight: 900; font-size: 1.02rem; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
@@ -57,82 +59,96 @@
       transition: transform .15s;
     }
     .seg button small { display: block; font-weight: 500; font-size: .78rem; color: var(--muted); margin-top: 2px; }
-    .seg button.on { background: linear-gradient(135deg, var(--green), #3BC08B); color: #fff; border-color: transparent; box-shadow: 0 8px 20px rgba(31,157,107,.3); }
-    .seg button.on small { color: #DDF6EC; }
+    .seg button.on { background: var(--green); color: #fff; border-color: transparent; }
+    .seg button.on small { color: #FBE9D7; }
     .seg button:active { transform: scale(.98); }
 
-    .concern-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    @media (min-width: 640px) { .concern-grid { grid-template-columns: repeat(3, 1fr); } }
+    .concern-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .concern {
-      border: 2px solid transparent; cursor: pointer; text-align: left; position: relative;
-      border-radius: 16px; padding: 14px 12px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.05);
-      font-family: inherit; color: var(--ink); display: flex; flex-direction: column; gap: 8px; transition: transform .15s;
+      border: 2px solid transparent; cursor: pointer; text-align: center; position: relative;
+      border-radius: 14px; padding: 10px 4px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+      font-family: inherit; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform .15s;
     }
     .concern:hover { transform: translateY(-2px); }
-    .concern .ico-badge { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #fff; background: var(--c); }
-    .concern .ico-badge svg { width: 22px; height: 22px; }
-    .concern .name { font-weight: 900; font-size: .95rem; }
-    .concern.on { border-color: var(--coral); background: #FFF4F0; }
+    .concern .ico-badge { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; background: #B9572A; }
+    .concern:nth-child(4n+2) .ico-badge { background: #E8A33D; }
+    .concern:nth-child(4n+3) .ico-badge { background: #C9A27E; }
+    .concern:nth-child(4n+4) .ico-badge { background: #7D5A44; }
+    .concern .ico-badge svg { width: 20px; height: 20px; }
+    .concern .name { font-weight: 900; font-size: .8rem; line-height: 1.3; word-break: keep-all; }
+    .concern.on { border-color: var(--green); background: var(--mint); }
     .concern.on::after {
-      content: "✓"; position: absolute; top: 10px; right: 10px; background: var(--coral); color: #fff;
-      width: 22px; height: 22px; border-radius: 50%; text-align: center; font-size: .8rem; line-height: 22px; font-weight: 900;
+      content: "✓"; position: absolute; top: 4px; right: 4px; background: var(--green); color: #fff;
+      width: 16px; height: 16px; border-radius: 50%; text-align: center; font-size: .65rem; line-height: 16px; font-weight: 900;
     }
 
     .results { display: grid; gap: 16px; margin-top: 22px; }
     .verdict { background: #F3FBF7; border: 2px solid var(--green); border-radius: var(--radius); padding: 16px 18px; }
     .verdict, .list-title { grid-column: 1 / -1; }
-    .list-title { font-size: 1.05rem; font-weight: 900; margin-top: 6px; color: var(--ink, #222); }
+    .list-title { font-size: .98rem; font-weight: 900; margin: 0 0 2px; color: var(--ink, #222); }
     .verdict h3 { font-size: 1rem; font-weight: 900; color: var(--green); margin-bottom: 6px; }
     .verdict p { font-size: .95rem; line-height: 1.6; }
-    @media (min-width: 760px) { .results.two { grid-template-columns: 1fr 1fr; } }
 
-    .card { background: #fff; border-radius: var(--radius); overflow: hidden; box-shadow: 0 8px 24px rgba(30,42,38,.08); }
-    .card-top { padding: 20px; color: #fff; background: var(--c); }
-    .card-top .row { display: flex; align-items: center; gap: 12px; }
-    .card-top .big { width: 52px; height: 52px; border-radius: 16px; background: rgba(255,255,255,.22); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .card-top .big svg { width: 28px; height: 28px; }
-    .card-top h2 { font-size: 1.25rem; font-weight: 900; }
-    .card-top p { font-size: .92rem; margin-top: 8px; opacity: .96; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+    .card-top { padding: 12px 14px; color: var(--ink); background: #fff; border-bottom: 1px solid var(--line); }
+    .card-top .row { display: flex; align-items: center; gap: 10px; }
+    .card-top .big { width: 34px; height: 34px; border-radius: 10px; background: var(--mint); color: var(--green); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .card-top .big svg { width: 20px; height: 20px; }
+    .card-top h2 { font-size: 1.05rem; font-weight: 900; }
+    .card-top p { font-size: .85rem; margin-top: 4px; color: var(--sub); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .chip { background: rgba(255,255,255,.25); border-radius: 999px; padding: 3px 10px; font-size: .78rem; font-weight: 700; }
+    .chip { background: var(--bg); color: var(--sub); border-radius: 999px; padding: 3px 10px; font-size: .78rem; font-weight: 700; }
 
-    .card-body { padding: 16px 16px 18px; }
-    .check { list-style: none; margin-bottom: 14px; }
-    .check li { display: flex; gap: 10px; align-items: flex-start; background: #FFF9E6; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: .9rem; }
+    .card-body { padding: 12px; }
+    .check { list-style: none; margin-bottom: 10px; }
+    .check li { display: flex; gap: 8px; align-items: center; background: var(--bg); border-radius: 10px; padding: 5px 10px; margin-bottom: 4px; font-size: .8rem; line-height: 1.35; }
     .check li::before {
       content: "✓"; color: #fff; background: var(--sun); min-width: 22px; height: 22px; border-radius: 50%;
       text-align: center; line-height: 22px; font-size: .75rem; font-weight: 900;
     }
 
-    .pair { display: grid; gap: 10px; }
-    @media (min-width: 480px) { .pair { grid-template-columns: 1fr 1fr; } }
-    .pbox { border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: #fff; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pbox { border: 1px solid var(--line); border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 6px; background: #fff; }
     .ptag { align-self: flex-start; font-size: .74rem; font-weight: 900; border-radius: 999px; padding: 3px 10px; }
-    .ptag.food { background: #E3F9EE; color: #14724E; }
-    .ptag.sup { background: #EEE8FF; color: #5B3FD0; }
+    .ptag.food { background: #FFF1D0; color: #8A5A00; }
+    .ptag.sup { background: #FBE1D0; color: #A84A22; }
     .pname { font-size: .9rem; font-weight: 700; }
     .prod { display: flex; flex-direction: column; gap: 6px; }
     .prod img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fafafa; border-radius: 12px; }
     .prod .pn { font-size: .78rem; color: var(--sub); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.5em; }
     .prod .pp { font-weight: 900; color: #D9480F; }
     .rocket { font-size: .7rem; font-weight: 900; color: #1864AB; background: #E7F5FF; border-radius: 6px; padding: 1px 6px; align-self: flex-start; }
+    .pick { display: block; text-decoration: none; color: inherit; }
+    .pick .emo { aspect-ratio: auto; max-height: none; background: var(--green); color: #fff; flex-direction: column; gap: 6px; padding: 14px 8px; font-size: .8rem; font-weight: 900; line-height: 1.35; text-align: center; border-radius: 14px; }
+    .pick .emo svg { width: 28px; height: 28px; }
+    .pick.food .emo { background: #C9892B; }
+    .pick.sup .emo { background: #B9572A; }
+    .pick .emo span { display: block; }
+    .why { font-size: .84rem; color: var(--sub); line-height: 1.5; }
     .buy {
-      display: block; text-align: center; text-decoration: none; font-weight: 900; font-size: .86rem; color: #fff;
-      background: linear-gradient(135deg, var(--sun), var(--coral)); border-radius: 12px; padding: 10px;
-      box-shadow: 0 4px 10px rgba(255,122,89,.25);
+      display: flex; align-items: center; justify-content: center; min-height: 52px; text-decoration: none;
+      font-weight: 900; font-size: 1rem; color: #fff; background: var(--green); border-radius: 14px; padding: 12px;
     }
     .noimg { width: 100%; aspect-ratio: 1; border-radius: 12px; background: var(--bg); display: flex; align-items: center; justify-content: center; color: var(--muted); }
     .noimg svg { width: 44px; height: 44px; }
+    .emo { width: 100%; aspect-ratio: 1; max-height: 140px; border-radius: 14px; background: var(--mint); color: var(--green); display: flex; align-items: center; justify-content: center; }
+    .emo svg { width: 56px; height: 56px; }
     .pbtn { margin-top: 2px; }
-    .card-box { background: #fff; border-radius: var(--radius); padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
-    .label2 { font-weight: 900; font-size: .92rem; margin: 6px 0 10px; }
-    .label2 + .chips-row { margin-bottom: 14px; }
-    .chip-btn { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 14px; font-weight: 700; font-family: inherit; font-size: .9rem; cursor: pointer; margin: 0 6px 8px 0; color: var(--ink); }
-    .chip-btn.on { background: var(--coral); border-color: var(--coral); color: #fff; }
+    .card-box { background: #fff; border-radius: var(--radius); padding: 12px; border: 1px solid var(--line); }
+    .label2 { font-weight: 800; font-size: .85rem; margin: 2px 0 8px; color: var(--sub); }
+    .label2 + .chips-row { margin-bottom: 0; }
+    .chip-btn { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 10px; font-weight: 600; font-family: inherit; font-size: .78rem; line-height: 1.3; cursor: pointer; margin: 0 5px 6px 0; color: var(--ink); }
+    .chip-btn.on { background: var(--green); border-color: var(--green); color: #fff; }
     textarea { width: 100%; min-height: 90px; border: 2px solid var(--line); border-radius: 14px; padding: 12px; font-family: inherit; font-size: .95rem; resize: vertical; }
     textarea:focus { outline: none; border-color: var(--green); }
-    .check-btn { width: 100%; margin-top: 12px; border: none; border-radius: 14px; padding: 14px; font-weight: 900; font-size: 1rem; font-family: inherit; color: #fff; background: linear-gradient(135deg, var(--green), #3BC08B); cursor: pointer; }
+    .check-btn { width: 100%; margin-top: 12px; border: none; border-radius: 14px; padding: 14px; font-weight: 900; font-size: 1rem; font-family: inherit; color: #fff; background: var(--green); cursor: pointer; }
     .fine { font-size: .8rem; color: var(--muted); margin-top: 8px; }
+    .more summary { font-weight: 700; font-size: .9rem; color: var(--green); cursor: pointer; margin-bottom: 10px; }
+    .more[open] summary { margin-bottom: 8px; }
+    .step-nav { display: flex; gap: 10px; margin-top: 16px; }
+    .step-nav .check-btn { margin-top: 0; flex: 1; min-height: 52px; }
+    .step-nav.top { margin: 0 0 4px; }
+    .ghost { border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 0 16px; min-height: 52px; font-weight: 900; font-family: inherit; color: var(--sub); cursor: pointer; }
     .loading, .empty { font-size: .84rem; color: var(--sub); background: var(--bg); border-radius: 12px; padding: 14px 10px; text-align: center; }
 
     .empty-box { background: #fff; border-radius: var(--radius); padding: 30px 20px; text-align: center; color: var(--sub); box-shadow: 0 2px 10px rgba(0,0,0,.05); }
@@ -142,11 +158,13 @@
   </style>
 </head>
 <body>
+  <div class="app">
 
   <header>
     <div class="wrap head">
-      <a href="#" class="logo">vitapick</a>
-      <a href="https://blog.naver.com/bknms2007" target="_blank" rel="noopener" class="blog-btn">비타랑 건강생활, 블로그 홈 →</a>
+      <a href="#" class="logo" id="logo">vitapick</a>
+      <button type="button" class="hdr-back" id="hdrBack" hidden onclick="go(2)">← 고민 다시 고르기</button>
+      <a href="https://blog.naver.com/bknms2007" target="_blank" rel="noopener" class="blog-btn">블로그 →</a>
     </div>
   </header>
 
@@ -154,34 +172,38 @@
     <p class="notice">쿠팡 파트너스 활동의 일환으로, 구매 시 일정액의 수수료를 받을 수 있습니다.</p>
 
     <section class="hero">
-      <h1>나이와 고민에 맞는<br>음식과 건강기능식품 2가지</h1>
+      <h1>나이와 고민에 맞는 음식·영양제 2가지</h1>
       <p>나이와 성별을 고르면, 고민 2가지에 맞춘 식품과 영양제 목록을 바로 보여 드려요.</p>
     </section>
 
-    <section class="section">
-      <div class="section-title"><span class="step">1</span> 연령대</div>
+    <!-- 1화면: 나이와 성별 -->
+    <section id="s1" class="section" style="margin-top:12px">
+      <div class="section-title"><span class="step">1</span> 나이와 성별을 골라 주세요</div>
       <div id="ages" class="seg three"></div>
-    </section>
-
-    <section class="section">
-      <div class="section-title"><span class="step">2</span> 성별</div>
-      <div id="genders" class="seg two"></div>
-    </section>
-
-    <section class="section">
-      <div class="section-title"><span class="step">3</span> 고민 고르기 <span class="hint">최대 2개</span></div>
-      <div id="concerns" class="concern-grid"></div>
-    </section>
-
-    <section class="section">
-      <div class="section-title"><span class="step">4</span> 지금 내 상황 <span class="hint">선택 사항 · 최대 2개</span></div>
-      <div class="card-box">
-        <div class="label2">해당되는 상황을 골라 주세요</div>
-        <div id="life" class="chips-row"></div>
+      <div id="genders" class="seg two" style="margin-top:10px"></div>
+      <div class="step-nav">
+        <button type="button" class="check-btn" onclick="go(2)">고민 고르기 →</button>
       </div>
     </section>
 
-    <section id="results" class="results" aria-live="polite"></section>
+    <!-- 2화면: 고민 고르기 -->
+    <section id="s2" class="section" hidden>
+      <div class="section-title"><span class="step">2</span> 고민 고르기 <span class="hint">최대 2개</span></div>
+      <div id="concerns" class="concern-grid"></div>
+      <div class="card-box" style="margin-top:14px">
+        <div class="label2">내 상황 (선택)</div>
+        <div id="life" class="chips-row"></div>
+      </div>
+      <div class="step-nav">
+        <button type="button" class="ghost" onclick="go(1)">← 이전</button>
+        <button type="button" class="check-btn" onclick="go(3)">결과 보기 →</button>
+      </div>
+    </section>
+
+    <!-- 결과 화면: 상품 추천만 -->
+    <section id="s3" class="section" hidden>
+      <div id="results" class="results" aria-live="polite"></div>
+    </section>
 
     <p class="disclosure">
       ※ 본 페이지는 일반적인 건강·영양 정보이며, 질병의 진단이나 치료를 대신하지 않습니다. 기저질환이 있거나 약을 복용 중이라면 전문의 또는 약사와 상의하세요.
@@ -189,8 +211,17 @@
   </main>
 
   <footer>© 2026 vitapick · 생활건강 큐레이션</footer>
+  </div>
 
   <script>
+    // 데스크톱: 휴대폰 화면을 가로 폭에 비례해 확대 (모바일은 원래 크기)
+    function fitPhone() {
+      const w = window.innerWidth;
+      const z = w < 700 ? 1 : Math.min(1.6, Math.max(1.1, w / 900));
+      document.documentElement.style.zoom = z;
+    }
+    fitPhone();
+    window.addEventListener("resize", fitPhone);
     // 아이콘 (선 스타일 SVG)
     const ICONS = {
       bolt: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
@@ -371,7 +402,7 @@
         return;
       }
       box.className = "results" + (picked.length === 2 ? " two" : "");
-      box.innerHTML = verdictHtml(picked) + `<h2 class="list-title">지금 내게 필요한 목록</h2>` + picked.map(cardHtml).join("");
+      box.innerHTML = `<p class="notice" style="margin-top:0">쿠팡 파트너스 활동의 일환으로, 구매 시 일정액의 수수료를 받을 수 있습니다.</p>` + picked.map(cardHtml).join("");
       picked.forEach(c => {
         loadSlot(c, "food", c.food);
         loadSlot(c, "sup", c.sup);
@@ -390,8 +421,6 @@
             <div class="big">${icon(c.ic)}</div>
             <h2>${esc(c.name)}</h2>
           </div>
-          <p>${esc(c.sum)}</p>
-          <div class="chips">${c.tags.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>
         </div>
         <div class="card-body">
           <ul class="check">${c.crit.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
@@ -399,12 +428,10 @@
           <div class="pair">
             <div class="pbox">
               <span class="ptag food">식품</span>
-              <div class="pname">${esc(c.food.n)}</div>
               <div id="slot-${c.id}-food"><div class="loading">불러오는 중…</div></div>
             </div>
             <div class="pbox">
               <span class="ptag sup">건강기능식품</span>
-              <div class="pname">${esc(c.sup.n)}</div>
               <div id="slot-${c.id}-sup"><div class="loading">불러오는 중…</div></div>
             </div>
           </div>
@@ -412,22 +439,15 @@
       </article>`;
     }
 
-    async function loadSlot(c, kind, spec) {
+    // 상품명은 화면에 숨기고 아이콘만 보여줌 (상품명은 접근성용 라벨로만 사용). 카드 전체가 상품 링크
+    function loadSlot(c, kind, spec) {
       const box = document.getElementById(`slot-${c.id}-${kind}`);
       if (!box) return;
-      const btn = spec.url
-        ? `<a class="buy" href="${esc(spec.url)}" target="_blank" rel="noopener noreferrer nofollow">최저가 확인하기</a>`
-        : `<div class="empty">준비 중입니다.</div>`;
-      let img = `<div class="noimg">${icon("pill")}</div>`;
-      try {
-        const res = await fetch("/api/coupang?keyword=" + encodeURIComponent(spec.kw || spec.n));
-        const json = await res.json();
-        const items = (json && json.data && json.data.productData) || [];
-        const brand = String(spec.kw || spec.n).split(" ")[0];
-        const hit = items.find(p => String(p.productName).includes(brand));
-        if (hit && hit.productImage) img = `<img src="${esc(hit.productImage)}" alt="" loading="lazy" />`;
-      } catch (e) { /* 이미지 없이 표시 */ }
-      box.innerHTML = `<div class="prod">${img}<div class="pbtn">${btn}</div></div>`;
+      const ic = icon(kind === "food" ? "leaf" : "pill");
+      const why = spec.why ? `<p class="why">${esc(spec.why)}</p>` : "";
+      box.innerHTML = spec.url
+        ? `<a class="pick ${kind}" href="${esc(spec.url)}" target="_blank" rel="noopener noreferrer nofollow" aria-label="${esc(spec.n)} 보러가기"><div class="emo">${ic}<span>지금 확인하기 →</span></div></a>`
+        : `<div class="prod"><div class="emo" aria-hidden="true">${ic}</div>${why}<div class="empty">준비 중입니다.</div></div>`;
     }
 
     // 연령대별 상황 4개 (최대 2개 선택)
@@ -476,7 +496,8 @@
 
     function sitHtml(c) {
       const texts = sits.map(k => SIT_TEXT[c.id] && SIT_TEXT[c.id][k]).filter(Boolean);
-      return texts.length ? `<ul class="check">${texts.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : "";
+      // 상황 설명은 첫 문장만 짧게 보여줌
+      return texts.length ? `<ul class="check">${texts.map(t => `<li>${esc(t.split(". ")[0].replace(/\.?$/, "."))}</li>`).join("")}</ul>` : "";
     }
 
     function verdictHtml(picked) {
@@ -491,6 +512,17 @@
         <p class="fine">이 내용은 일반적인 참고 정보이며, 복용 전에는 약사나 의사와 상의하세요.</p></div>`;
     }
 
+    // 화면 전환: 1 = 나이·성별, 2 = 고민, 3 = 결과
+    function go(n) {
+      [1, 2, 3].forEach(i => { document.getElementById("s" + i).hidden = i !== n; });
+      document.getElementById("logo").hidden = n === 3;
+      document.getElementById("hdrBack").hidden = n !== 3;
+      document.querySelector(".hero").hidden = n === 3;
+      document.querySelector(".notice").hidden = n === 3;
+      if (n === 3) render();
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       const p = new URLSearchParams(location.search);
       const a = p.get("age"), g = p.get("gender");
@@ -499,6 +531,7 @@
       autoPick();
       render();
       renderSits();
+      go(1);
     });
   </script>
 </body>
